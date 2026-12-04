@@ -50,6 +50,11 @@ account to send messages. Clone the repository and start the recommended bot:
 ```sh
 git clone https://github.com/wechaty/getting-started.git
 cd getting-started
+```
+
+Install dependencies and start the bot:
+
+```sh
 npm install
 npm start
 ```
@@ -76,32 +81,6 @@ availability and capabilities vary; this example specifically uses Neo for
 WeChat. Explore the [provider documentation](https://wechaty.js.org/docs/puppet-providers/);
 some examples there use older APIs, so use this repository's examples for
 Wechaty 2 syntax.
-
-## Make it yours
-
-Edit [the starter bot](./src/ding-dong-bot.ts) to change what it recognizes
-or says. For a guided change, follow the
-[Google Cloud Shell tutorial](./docs/tutorials/google-cloud-shell-tutorial.md).
-
-## Development environments
-
-### Dev container (recommended for development)
-
-For a consistent workspace, use the included
-[dev container](./.devcontainer/devcontainer.json). Install
-[VS Code](https://code.visualstudio.com/), the
-[Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers),
-and a compatible container runtime such as Docker.
-
-Clone this repository, open its folder in VS Code, and select **Dev
-Containers: Reopen in Container** from the Command Palette. On Windows, use
-WSL to clone and open the repository before reopening it in the container.
-The container configures Node.js 26 and runs `npm install` after creation;
-run `npm start` in its terminal when it is ready.
-
-The configuration also mounts host Git and development-tool configuration
-into the container. Review it and use these mounts only when you trust the
-repository and its tooling.
 
 ### Google Cloud Shell
 
