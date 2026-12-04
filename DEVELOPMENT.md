@@ -56,7 +56,8 @@ The same suite has an experimental Deno 2.9.8 job,
 uses `continue-on-error: true`, so a Deno failure does not fail the workflow.
 The command grants read, write, environment, network, system, and subprocess
 access because the smoke tests start puppets and, for the web puppet, Chrome.
-It also allows the `leveldown` and LMDB prebuilds and the Puppet Neo native addon.
+It also allows the `leveldown` and LMDB prebuilds and the legacy Puppet Neo
+native-addon path. Puppet Neo 0.1.3 uses WebAssembly.
 It starts Deno with a sanitized environment containing only `PATH`, `HOME`,
 `CI`, and `NODE_BINARY`.
 
