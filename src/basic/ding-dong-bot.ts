@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- *   Wechaty - https://github.com/wechaty/wechaty
+ *   Basic Wechaty bot that replies to ding messages using Puppet Neo.
+ *   https://github.com/wechaty/wechaty
  *
  *   @copyright 2016-now Huan Li <huan@chatie.io>
  *
@@ -21,7 +22,7 @@ import 'dotenv/config'
 
 import {
   ScanStatus,
-  WechatyBuilder,
+  Wechaty,
   helpers,
   log,
   type Contact,
@@ -66,16 +67,17 @@ async function onMessage (msg: Message) {
  * Puppet Neo keeps the login in memory and prints a new QR code on every start.
  * Scan that code with WeChat.
  */
-const bot = WechatyBuilder.build({
+const bot = new Wechaty({
   name: 'ding-dong-bot',
-  // wechaty-puppet-neo@0.1.1 still bundles wechaty-puppet@1.x types
-  puppet: new PuppetNeo() as unknown as Exclude<NonNullable<Parameters<typeof WechatyBuilder.build>[0]>['puppet'], string | undefined>,
+  puppet: new PuppetNeo(),
 })
 
-bot.on('scan',    onScan)
-bot.on('login',   onLogin)
-bot.on('logout',  onLogout)
-bot.on('message', onMessage)
+bot.addEventListener('scan', ({ detail }) => onScan(detail.qrcode, detail.status))
+bot.addEventListener('login', ({ detail }) => onLogin(detail))
+bot.addEventListener('logout', ({ detail }) => onLogout(detail.contact))
+bot.addEventListener('message', ({ detail }) => {
+  onMessage(detail).catch(error => log.error('StarterBot', 'onMessage: %s', error))
+})
 
 bot.start()
   .then(() => log.info('StarterBot', 'Starter Bot Started.'))
