@@ -17,7 +17,7 @@
     "start": "node src/ding-dong-bot.ts",
     "test": "npm run lint && npm run test:smoke",
     "test:smoke": "node --test --test-timeout=180000 \"tests/*.test.ts\"",
-    "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" NODE_BINARY=\"${NODE_BINARY:-$(command -v node)}\" deno test --no-check --allow-read=.,/tmp,/etc/alpine-release --allow-write=/tmp --allow-env --allow-net --allow-run --allow-sys=hostname,cpus,networkInterfaces --allow-ffi=node_modules/leveldown/prebuilds,node_modules/wechaty-puppet-neo/native tests"
+    "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" NODE_BINARY=\"${NODE_BINARY:-$(command -v node)}\" deno test --no-check --allow-read=.,/tmp,/etc/alpine-release --allow-write=/tmp --allow-env --allow-net --allow-run --allow-sys=hostname,cpus,networkInterfaces --allow-ffi=node_modules/leveldown/prebuilds,node_modules/@lmdb,node_modules/wechaty-puppet-neo/native tests"
   },
   "repository": {
     "type": "git",
