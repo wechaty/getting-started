@@ -146,7 +146,7 @@ Above is a 10 minute video tutorial. It is using version 0.14 or older versions 
 
 > Note: Before you attempt more examples, make sure you have tried out the wechaty getting started project in this repository.
 
-- [Official Wechaty Examples Directory](./src/README.md)
+- [Official Wechaty Examples Directory](./docs/README.md)
 
 `src/cqrs/` is kept for a future Wechaty 2 upgrade and is excluded from the root TypeScript check.
 
@@ -259,4 +259,4 @@ Init version
 - Docs released under Creative Commons
 
 [shell_img]: https://gstatic.com/cloudssh/images/open-btn.svg
-[shell_link]: https://ssh.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https%3A%2F%2Fgithub.com%2Fwechaty%2Fgetting-started&cloudshell_open_in_editor=src/ding-dong-bot.ts&cloudshell_workspace=.&cloudshell_tutorial=src/tutorials/google-cloud-shell-tutorial.md
+[shell_link]: https://ssh.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https%3A%2F%2Fgithub.com%2Fwechaty%2Fgetting-started&cloudshell_open_in_editor=src/ding-dong-bot.ts&cloudshell_workspace=.&cloudshell_tutorial=docs/tutorials/google-cloud-shell-tutorial.md
