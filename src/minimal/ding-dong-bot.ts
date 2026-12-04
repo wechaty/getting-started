@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- *   Minimal Wechaty chatbot that logs scan, login, and message events.
+ *   Minimal Wechaty chatbot that replies dong to ding messages.
  *   https://github.com/wechaty/wechaty
  *
  *   @copyright 2016-now Huan Li <huan@chatie.io>
@@ -18,11 +18,15 @@
  *   limitations under the License.
  *
  */
-import { Wechaty } from 'wechaty'
+import { log, Wechaty } from 'wechaty'
 import { PuppetNeo } from 'wechaty-puppet-neo'
 
 const bot = new Wechaty({ puppet: new PuppetNeo() })
 bot.addEventListener('scan', ({ detail }) => console.log(`Scan QR Code to login: ${detail.status}\nhttps://wechaty.js.org/qrcode/${encodeURIComponent(detail.qrcode)}`))
 bot.addEventListener('login', ({ detail }) => console.log(`User ${detail} logged in`))
-bot.addEventListener('message', ({ detail }) => console.log(`Message: ${detail}`))
+bot.addEventListener('message', ({ detail }) => {
+  if (detail.text() === 'ding') {
+    detail.say('dong').catch(error => log.error('StarterBot', 'onMessage: %s', error))
+  }
+})
 await bot.start()
