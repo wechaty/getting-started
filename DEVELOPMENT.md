@@ -2,7 +2,7 @@
 
 This repository is the Wechaty getting-started tutorial. Its toolchain and
 starter bots follow [wechaty/wechaty](https://github.com/wechaty/wechaty) 2.0
-(`wechaty` `>=2.0.0-0 <3`). `examples/cqrs` is kept for a future Wechaty 2
+(`wechaty` `>=2.0.0-alpha.21`). `src/cqrs` is kept for a future Wechaty 2
 upgrade and is excluded from the root `tsconfig.json`.
 
 ## Node, TypeScript, and modules
@@ -29,7 +29,7 @@ TypeScript's semantic check remains required. Type stripping does not check
 types, so a file that Node.js can execute is not a substitute for
 `npm run lint:ts`. Deno runs with `--no-check` for the same reason.
 
-`examples/cqrs` is excluded from `tsconfig.json` until its Wechaty 2 upgrade.
+`src/cqrs` is excluded from `tsconfig.json` until its Wechaty 2 upgrade.
 
 ## Why `package-lock.json` is not committed
 
@@ -56,7 +56,7 @@ The same suite has an experimental Deno 2.9.8 job,
 uses `continue-on-error: true`, so a Deno failure does not fail the workflow.
 The command grants read, write, environment, network, system, and subprocess
 access because the smoke tests start puppets and, for the web puppet, Chrome.
-It also allows the `leveldown` prebuilt used by Wechaty's memory card and the Puppet Neo native addon.
+It also allows the `leveldown` and LMDB prebuilds and the Puppet Neo native addon.
 It starts Deno with a sanitized environment containing only `PATH`, `HOME`,
 `CI`, and `NODE_BINARY`.
 

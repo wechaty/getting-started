@@ -36,10 +36,10 @@
     "dist/",
     "tests/fixtures/",
     // wechaty-cqrs is not installed with the Wechaty 2 starter.
-    "examples/cqrs/**"
+    "src/cqrs/**"
   ],
   "include": [
-    "examples/**/*.ts",
+    "src/**/*.ts",
     "tests/**/*.test.ts"
   ]
 }

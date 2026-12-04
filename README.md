@@ -88,7 +88,7 @@ You need to install dependencies by running the command below.
 npm install
 ```
 
-`npm install` selects the newest Wechaty 2 release, including a later alpha, a beta, or a stable 2.x.
+`npm install` selects a Wechaty release satisfying the range in `package.json`.
 
 #### Step 3: Run the Bot
 
@@ -96,7 +96,7 @@ npm install
 npm start
 ```
 
-The same command works on Linux, macOS, and Windows. Node.js runs `examples/ding-dong-bot.ts` directly. The bot is built with `new Wechaty(...)` and `new PuppetNeo()`.
+The same command works on Linux, macOS, and Windows. Node.js runs `src/ding-dong-bot.ts` directly. The bot is built with `new Wechaty(...)` and `new PuppetNeo()`.
 
 A QR code is printed in the terminal. Scan it with WeChat. Neo keeps the login in memory, so every start prints a new QR code.
 
@@ -146,9 +146,9 @@ Above is a 10 minute video tutorial. It is using version 0.14 or older versions 
 
 > Note: Before you attempt more examples, make sure you have tried out the wechaty getting started project in this repository.
 
-- [Official Wechaty Examples Directory](https://github.com/wechaty/getting-started/tree/main/examples)
+- [Official Wechaty Examples Directory](./src/README.md)
 
-`examples/cqrs/` is kept for a future Wechaty 2 upgrade and is excluded from the root TypeScript check.
+`src/cqrs/` is kept for a future Wechaty 2 upgrade and is excluded from the root TypeScript check.
 
 #### Verification
 
@@ -259,4 +259,4 @@ Init version
 - Docs released under Creative Commons
 
 [shell_img]: https://gstatic.com/cloudssh/images/open-btn.svg
-[shell_link]: https://ssh.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https%3A%2F%2Fgithub.com%2Fwechaty%2Fgetting-started&cloudshell_open_in_editor=examples/ding-dong-bot.ts&cloudshell_workspace=.&cloudshell_tutorial=examples/tutorials/google-cloud-shell-tutorial.md
+[shell_link]: https://ssh.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https%3A%2F%2Fgithub.com%2Fwechaty%2Fgetting-started&cloudshell_open_in_editor=src/ding-dong-bot.ts&cloudshell_workspace=.&cloudshell_tutorial=src/tutorials/google-cloud-shell-tutorial.md

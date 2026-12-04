@@ -16,6 +16,7 @@ import {
   type Contact,
   type Message,
 } from 'wechaty'
+import { PuppetNeo } from 'wechaty-puppet-neo'
 import qrcodeTerminal from 'qrcode-terminal'
 
 /**
@@ -66,12 +67,15 @@ async function onMessage (msg: Message): Promise<void> {
  */
 const bot = new Wechaty({
   name: 'ding-dong-bot',
+  puppet: new PuppetNeo(),
 })
 
-bot.addEventListener('scan', ({ detail: { qrcode, status } }) => onScan(qrcode, status))
-bot.addEventListener('login', ({ detail: user }) => onLogin(user))
-bot.addEventListener('logout', ({ detail: { contact } }) => onLogout(contact))
-bot.addEventListener('message', ({ detail: msg }) => onMessage(msg))
+bot.addEventListener('scan', ({ detail }) => onScan(detail.qrcode, detail.status))
+bot.addEventListener('login', ({ detail }) => onLogin(detail))
+bot.addEventListener('logout', ({ detail }) => onLogout(detail.contact))
+bot.addEventListener('message', ({ detail }) => {
+  onMessage(detail).catch(error => log.error('StarterBot', 'onMessage: %s', error))
+})
 
 bot.start()
   .then(() => log.info('StarterBot', 'Starter Bot Started.'))

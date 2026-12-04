@@ -3,11 +3,13 @@
  * Smoke tests for Wechaty with `wechaty-puppet-mock`.
  *
  * Verifies that `Wechaty` starts a mocked bot, emits a `scan` event,
- * handles a `ding` -> `dong` message roundtrip, and stops cleanly.
+ * handles a `ding` -> `dong` message roundtrip, and that starter bots handle events.
  */
 
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
 import { test } from 'node:test'
+import { promisify } from 'node:util'
 
 import { Wechaty } from 'wechaty'
 import {
@@ -20,18 +22,17 @@ test('wechaty-puppet-mock scan', { timeout: 120_000 }, async (t) => {
   mocker.use(mock.SimpleEnvironment())
   const puppetMock = new PuppetMock({ mocker })
 
-  const bot = new Wechaty({
-    puppet: puppetMock,
-  })
+  const bot = new Wechaty({ puppet: puppetMock })
 
   t.after(async () => {
-    await bot.stop().catch(() => undefined)
+    await bot.stop()
   })
 
   const future = bot.next('scan')
   await bot.start()
-  await future
+  const { qrcode } = await future
 
+  assert.ok(qrcode)
   assert.ok(bot.puppet, `Puppet ${bot.puppet} v${bot.puppet.version()} smoke testing passed.`)
 })
 
@@ -73,4 +74,19 @@ test('wechaty-puppet-mock ding-dong', { timeout: 120_000 }, async (t) => {
   const reply = await replyFuture
 
   assert.equal(reply, 'dong')
+})
+
+test('starter bots handle events and use a puppet', async () => {
+  const run = promisify(execFile)
+  for (const filename of [
+    'src/ding-dong-bot.ts',
+    'src/basic/ding-dong-bot.ts',
+    'src/basic/the-worlds-shortest-chatbot-code-in-6-lines.ts',
+  ]) {
+    await run(process.env['NODE_BINARY'] || process.execPath, [
+      '--experimental-test-module-mocks',
+      'tests/fixtures/starter-bot-harness.ts',
+      filename,
+    ], { timeout: 30_000 })
+  }
 })

@@ -65,7 +65,7 @@ Let's install NPM packages, run:
 npm install
 ```
 
-npm installs the newest Wechaty 2 release and `wechaty-puppet-neo`. It takes a few minutes.
+npm installs the Wechaty release specified in `package.json` and `wechaty-puppet-neo`. It takes a few minutes.
 
 After all dependencies have been resolved, we will be able to start our ding-dong BOT.
 
@@ -73,11 +73,11 @@ Click **Next**.
 
 ## NPM Start
 
-Let's start our ding-dong BOT. Its source code [examples/ding-dong-bot.ts] should have already opened in the editor.
+Let's start our ding-dong BOT. Its source code [src/ding-dong-bot.ts] should have already opened in the editor.
 
-If it's not opened yet, click <walkthrough-editor-open-file filePath="examples/ding-dong-bot.ts">Open</walkthrough-editor-open-file> to open it now.
+If it's not opened yet, click <walkthrough-editor-open-file filePath="src/ding-dong-bot.ts">Open</walkthrough-editor-open-file> to open it now.
 
-`npm start` runs `examples/ding-dong-bot.ts` with Node.js. The bot is built with `new Wechaty(...)` and `new PuppetNeo()`.
+`npm start` runs `src/ding-dong-bot.ts` with Node.js. The bot is built with `new Wechaty(...)` and `new PuppetNeo()`.
 
 ### 1. Get a WeChat login QR code
 
@@ -107,7 +107,7 @@ The new request is to reply `dongdong` for `dingding`.
 
 ### 2. Code explaination
 
-In our `examples/ding-dong-bot.ts`, you can find the <walkthrough-editor-select-regex filePath="examples/ding-dong-bot.ts" regex="if \(msg.text\(\) === 'ding'\) {[^}]+}">onMessage</walkthrough-editor-select-regex> function:
+In our `src/ding-dong-bot.ts`, you can find the <walkthrough-editor-select-regex filePath="src/ding-dong-bot.ts" regex="if \(msg.text\(\) === 'ding'\) {[^}]+}">onMessage</walkthrough-editor-select-regex> function:
 
 ```ts
 async function onMessage (msg: Message) {
@@ -178,7 +178,7 @@ Congratulations to be a Wechaty developer now!
 
 You can now start adding more features to our ding-dong BOT and have the bot working for your users with ease.
 
-For a complete list of Wechaty Examples, refer to the [Wechaty Examples Directory](https://github.com/wechaty/getting-started/blob/master/examples/README.md).
+For a complete list of Wechaty Examples, refer to the [Wechaty Examples Directory](../README.md).
 
 ## Conclusion
 

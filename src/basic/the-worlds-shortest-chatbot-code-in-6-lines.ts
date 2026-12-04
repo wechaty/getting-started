@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- *   Wechaty - https://github.com/wechaty/wechaty
+ *   Minimal Wechaty chatbot that logs scan, login, and message events.
+ *   https://github.com/wechaty/wechaty
  *
  *   @copyright 2016-now Huan Li <huan@chatie.io>
  *
@@ -18,9 +19,10 @@
  *
  */
 import { Wechaty } from 'wechaty'
+import { PuppetNeo } from 'wechaty-puppet-neo'
 
-const bot = Wechaty.singleton()
-bot.addEventListener('scan',    ({ detail: { qrcode, status } }) => console.log(`Scan QR Code to login: ${status}\nhttps://wechaty.js.org/qrcode/${encodeURIComponent(qrcode)}`))
-bot.addEventListener('login',   ({ detail: user }) => console.log(`User ${user} logined`))
-bot.addEventListener('message', ({ detail: message }) => console.log(`Message: ${message}`))
-bot.start().catch(console.error)
+const bot = new Wechaty({ puppet: new PuppetNeo() })
+bot.addEventListener('scan', ({ detail }) => console.log(`Scan QR Code to login: ${detail.status}\nhttps://wechaty.js.org/qrcode/${encodeURIComponent(detail.qrcode)}`))
+bot.addEventListener('login', ({ detail }) => console.log(`User ${detail} logged in`))
+bot.addEventListener('message', ({ detail }) => console.log(`Message: ${detail}`))
+await bot.start()

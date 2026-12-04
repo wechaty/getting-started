@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- *   Wechaty - https://github.com/wechaty/wechaty
+ *   Basic Wechaty bot that replies to ding messages using Puppet Neo.
+ *   https://github.com/wechaty/wechaty
  *
  *   @copyright 2016-now Huan Li <huan@chatie.io>
  *
@@ -27,6 +28,7 @@ import {
   type Contact,
   type Message,
 }                     from 'wechaty'
+import { PuppetNeo }  from 'wechaty-puppet-neo'
 import qrcodeTerminal from 'qrcode-terminal'
 
 function onScan (qrcode: string, status: ScanStatus) {
@@ -67,12 +69,15 @@ async function onMessage (msg: Message) {
  */
 const bot = new Wechaty({
   name: 'ding-dong-bot',
+  puppet: new PuppetNeo(),
 })
 
-bot.addEventListener('scan',    ({ detail: { qrcode, status } }) => onScan(qrcode, status))
-bot.addEventListener('login',   ({ detail: user }) => onLogin(user))
-bot.addEventListener('logout',  ({ detail: { contact } }) => onLogout(contact))
-bot.addEventListener('message', ({ detail: msg }) => onMessage(msg))
+bot.addEventListener('scan', ({ detail }) => onScan(detail.qrcode, detail.status))
+bot.addEventListener('login', ({ detail }) => onLogin(detail))
+bot.addEventListener('logout', ({ detail }) => onLogout(detail.contact))
+bot.addEventListener('message', ({ detail }) => {
+  onMessage(detail).catch(error => log.error('StarterBot', 'onMessage: %s', error))
+})
 
 bot.start()
   .then(() => log.info('StarterBot', 'Starter Bot Started.'))
