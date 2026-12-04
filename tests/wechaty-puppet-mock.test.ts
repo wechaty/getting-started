@@ -2,12 +2,13 @@
 /**
  * Smoke test for Wechaty with `wechaty-puppet-mock`.
  *
- * Verifies that `Wechaty` starts a mocked bot, emits a `scan` event,
- * and stops cleanly within the test timeout.
+ * Verifies mock puppet startup and starter entry point event handling.
  */
 
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
 import { test } from 'node:test'
+import { promisify } from 'node:util'
 
 import { Wechaty } from 'wechaty'
 import {
@@ -32,4 +33,19 @@ test('wechaty-puppet-mock', { timeout: 120_000 }, async (t) => {
 
   assert.ok(qrcode)
   assert.ok(bot.puppet, `Puppet ${bot.puppet} v${bot.puppet.version()} smoke testing passed.`)
+})
+
+test('starter bots handle events and use a puppet', async () => {
+  const run = promisify(execFile)
+  for (const filename of [
+    'src/ding-dong-bot.ts',
+    'src/basic/ding-dong-bot.ts',
+    'src/basic/the-worlds-shortest-chatbot-code-in-6-lines.ts',
+  ]) {
+    await run(process.env['NODE_BINARY'] || process.execPath, [
+      '--experimental-test-module-mocks',
+      'tests/fixtures/starter-bot-harness.ts',
+      filename,
+    ], { timeout: 30_000 })
+  }
 })

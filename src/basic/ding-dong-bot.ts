@@ -75,7 +75,9 @@ const bot = new Wechaty({
 bot.addEventListener('scan', ({ detail }) => onScan(detail.qrcode, detail.status))
 bot.addEventListener('login', ({ detail }) => onLogin(detail))
 bot.addEventListener('logout', ({ detail }) => onLogout(detail.contact))
-bot.addEventListener('message', ({ detail }) => onMessage(detail))
+bot.addEventListener('message', ({ detail }) => {
+  onMessage(detail).catch(error => log.error('StarterBot', 'onMessage: %s', error))
+})
 
 bot.start()
   .then(() => log.info('StarterBot', 'Starter Bot Started.'))

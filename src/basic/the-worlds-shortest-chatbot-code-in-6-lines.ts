@@ -19,8 +19,9 @@
  *
  */
 import { Wechaty } from 'wechaty'
+import { PuppetNeo } from 'wechaty-puppet-neo'
 
-const bot = await Wechaty.create()
+const bot = new Wechaty({ puppet: new PuppetNeo() })
 bot.addEventListener('scan', ({ detail }) => console.log(`Scan QR Code to login: ${detail.status}\nhttps://wechaty.js.org/qrcode/${encodeURIComponent(detail.qrcode)}`))
 bot.addEventListener('login', ({ detail }) => console.log(`User ${detail} logged in`))
 bot.addEventListener('message', ({ detail }) => console.log(`Message: ${detail}`))
