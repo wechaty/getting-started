@@ -55,7 +55,7 @@ nvm install 26
 
 The git repository has already been cloned in Google Cloud Shell.
 
-Puppet Neo ships a prebuilt native addon. On Linux that addon needs glibc 2.38 or newer, which the current Google Cloud Shell image provides.
+Puppet Neo 0.1.3 uses WebAssembly; other project dependencies may have their own platform requirements.
 
 ## NPM Install
 

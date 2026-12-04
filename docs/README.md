@@ -2,13 +2,11 @@
 
 The `src/` directory provides starter bots for learning Wechaty 2 with Node.js 26 and TypeScript 7. If you are new to Wechaty, start with [ding-dong-bot.ts](../src/ding-dong-bot.ts).
 
-## Starter & Basic Examples
+## Starter Example
 
 | Filename | Description |
 | --- | --- |
 | [ding-dong-bot.ts](../src/ding-dong-bot.ts) | Recommended starter template using `PuppetNeo` |
-| [basic/ding-dong-bot.ts](../src/basic/ding-dong-bot.ts) | Basic ding-dong bot with `PuppetNeo` |
-| [minimal/ding-dong-bot.ts](../src/minimal/ding-dong-bot.ts) | Minimal ding-dong bot with `PuppetNeo` |
 
 ## CQRS (Pending Upgrade)
 

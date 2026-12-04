@@ -3,7 +3,7 @@
  * Smoke tests for Wechaty with `wechaty-puppet-mock`.
  *
  * Verifies that `Wechaty` starts a mocked bot, emits a `scan` event,
- * handles a `ding` -> `dong` message roundtrip, and that starter bots handle events.
+ * handles a `ding` -> `dong` message roundtrip, and that the starter bot handles events.
  */
 
 import assert from 'node:assert/strict'
@@ -77,19 +77,13 @@ test('wechaty-puppet-mock ding-dong', { timeout: 120_000 }, async (t) => {
   assert.equal(reply, 'dong')
 })
 
-test('starter bots handle events and use a puppet', async () => {
+test('starter bot handles events and uses a puppet', async () => {
   const run = promisify(execFile)
-  for (const filename of [
+  await run(process.env['NODE_BINARY'] || process.execPath, [
+    '--experimental-test-module-mocks',
+    'tests/fixtures/starter-bot-harness.ts',
     'src/ding-dong-bot.ts',
-    'src/basic/ding-dong-bot.ts',
-    'src/minimal/ding-dong-bot.ts',
-  ]) {
-    await run(process.env['NODE_BINARY'] || process.execPath, [
-      '--experimental-test-module-mocks',
-      'tests/fixtures/starter-bot-harness.ts',
-      filename,
-    ], { timeout: 30_000 })
-  }
+  ], { timeout: 30_000 })
 })
 
 test('all source files are named ding-dong-bot.ts', async () => {
