@@ -10,7 +10,7 @@ import 'dotenv/config'
 
 import {
   ScanStatus,
-  WechatyBuilder,
+  Wechaty,
   helpers,
   log,
   type Contact,
@@ -65,16 +65,15 @@ async function onMessage (msg: Message): Promise<void> {
  * Puppet Neo keeps the login in memory and prints a new QR code on every start.
  * Scan that code with WeChat.
  */
-const bot = WechatyBuilder.build({
+const bot = new Wechaty({
   name: 'ding-dong-bot',
-  // wechaty-puppet-neo@0.1.1 still bundles wechaty-puppet@1.x types
-  puppet: new PuppetNeo() as unknown as Exclude<NonNullable<Parameters<typeof WechatyBuilder.build>[0]>['puppet'], string | undefined>,
+  puppet: new PuppetNeo(),
 })
 
-bot.on('scan', onScan)
-bot.on('login', onLogin)
-bot.on('logout', onLogout)
-bot.on('message', onMessage)
+bot.addEventListener('scan', ({ detail }) => onScan(detail.qrcode, detail.status))
+bot.addEventListener('login', ({ detail }) => onLogin(detail))
+bot.addEventListener('logout', ({ detail }) => onLogout(detail.contact))
+bot.addEventListener('message', ({ detail }) => onMessage(detail))
 
 bot.start()
   .then(() => log.info('StarterBot', 'Starter Bot Started.'))

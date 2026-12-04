@@ -1,6 +1,6 @@
 # Wechaty Official Examples Directory
 
-The `examples/` directory provides starter bots for learning Wechaty 2 with Node.js 26 and TypeScript 7. If you are new to Wechaty, start with [ding-dong-bot.ts](ding-dong-bot.ts).
+The `src/` directory provides starter bots for learning Wechaty 2 with Node.js 26 and TypeScript 7. If you are new to Wechaty, start with [ding-dong-bot.ts](ding-dong-bot.ts).
 
 ## Starter & Basic Examples
 

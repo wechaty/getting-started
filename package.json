@@ -10,11 +10,11 @@
   "scripts": {
     "build": "tsc",
     "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
-    "lint:biome": "biome lint examples tests",
-    "lint:md": "markdownlint README.md DEVELOPMENT.md examples/README.md",
+    "lint:biome": "biome lint src tests",
+    "lint:md": "markdownlint README.md DEVELOPMENT.md src/README.md",
     "lint:ts": "tsc --isolatedModules --noEmit",
     "lint": "npm run lint:biome && npm run lint:ts && npm run lint:md",
-    "start": "node examples/ding-dong-bot.ts",
+    "start": "node src/ding-dong-bot.ts",
     "test": "npm run lint && npm run test:smoke",
     "test:smoke": "node --test --test-timeout=180000 \"tests/*.test.ts\"",
     "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" NODE_BINARY=\"${NODE_BINARY:-$(command -v node)}\" deno test --no-check --allow-read=.,/tmp,/etc/alpine-release --allow-write=/tmp --allow-env --allow-net --allow-run --allow-sys=hostname,cpus,networkInterfaces --allow-ffi=node_modules/leveldown/prebuilds,node_modules/wechaty-puppet-neo/native tests"
@@ -35,7 +35,7 @@
     "qrcode-terminal": "^0.12.0",
     "wechaty": ">=2.0.0-alpha.21",
     "wechaty-plugin-contrib": "^1.12.2",
-    "wechaty-puppet-neo": "^0.1.1"
+    "wechaty-puppet-neo": "^0.1.3"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",
@@ -43,6 +43,6 @@
     "@types/qrcode-terminal": "^0.12.2",
     "@typescript/native": "npm:typescript@^7.0.2",
     "markdownlint-cli": "^0.50.0",
-    "wechaty-puppet-mock": "^1.19.4"
+    "wechaty-puppet-mock": "^2.0.0-alpha.21"
   }
 }
