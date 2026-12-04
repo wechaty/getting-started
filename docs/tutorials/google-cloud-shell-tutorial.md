@@ -178,7 +178,7 @@ Congratulations to be a Wechaty developer now!
 
 You can now start adding more features to our ding-dong BOT and have the bot working for your users with ease.
 
-For a complete list of Wechaty Examples, refer to the [Wechaty Examples Directory](../README.md).
+For a complete list of Wechaty examples, refer to the [Wechaty Examples Directory](../README.md).
 
 ## Conclusion
 

@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
+import { readdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import { promisify } from 'node:util'
 
@@ -81,12 +82,19 @@ test('starter bots handle events and use a puppet', async () => {
   for (const filename of [
     'src/ding-dong-bot.ts',
     'src/basic/ding-dong-bot.ts',
-    'src/basic/the-worlds-shortest-chatbot-code-in-6-lines.ts',
+    'src/minimal/ding-dong-bot.ts',
   ]) {
     await run(process.env['NODE_BINARY'] || process.execPath, [
       '--experimental-test-module-mocks',
       'tests/fixtures/starter-bot-harness.ts',
       filename,
     ], { timeout: 30_000 })
+  }
+})
+
+test('all source files are named ding-dong-bot.ts', async () => {
+  const entries = await readdir('src', { recursive: true, withFileTypes: true })
+  for (const entry of entries) {
+    if (!entry.isDirectory()) assert.equal(entry.name, 'ding-dong-bot.ts')
   }
 })

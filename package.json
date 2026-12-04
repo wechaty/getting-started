@@ -11,7 +11,7 @@
     "build": "tsc",
     "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
     "lint:biome": "biome lint src tests",
-    "lint:md": "markdownlint README.md DEVELOPMENT.md src/README.md",
+    "lint:md": "markdownlint README.md DEVELOPMENT.md docs/README.md",
     "lint:ts": "tsc --isolatedModules --noEmit",
     "lint": "npm run lint:biome && npm run lint:ts && npm run lint:md",
     "start": "node src/ding-dong-bot.ts",
