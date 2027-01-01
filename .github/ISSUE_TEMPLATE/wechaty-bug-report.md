@@ -1,80 +1,65 @@
 ---
 name: Wechaty Bug Report
-about: Create a bug report for a bug you found in wechaty
-
+about: Report a reproducible problem with the Getting Started repository
 ---
 
-> Important：Please file the issue follow the template, or we won't help you to solve the problem.
+Thank you for helping improve Wechaty Getting Started.
 
+## Before submitting
 
-## 0. Report Issue Guide
+- [ ] I read the [starter guide](https://github.com/wechaty/getting-started#run-the-bot) and its [troubleshooting section](https://github.com/wechaty/getting-started#troubleshooting).
+- [ ] I searched [existing issues](https://github.com/wechaty/getting-started/issues?q=is%3Aissue) for this problem.
+- [ ] I tried the current starter in a fresh checkout, or explained why I could not.
 
-1. Please run the following command and check whether the problem has been fixed：
-```
-rm -rf package-lock.json
-rm -rf node_modules
-npm install
-```
+The [Wechaty FAQ](https://wechaty.js.org/docs/explanations/faq) is also available, but some answers describe older APIs and providers. The starter guide is the reference for Wechaty 2 and Puppet Neo.
 
-2. Please search in [FAQ List](https://docs.chatie.io/faq) first, and make sure your problem has not been solved before.
+For a general usage question, ask in [Discord](https://discord.gg/7q8NBZbQzt).
+For a reproducible SDK or Puppet Service bug outside this starter, report it in [Wechaty](https://github.com/wechaty/wechaty/issues); for a Neo-specific bug, use [Puppet Neo](https://github.com/wechaty/puppet-neo/issues).
+If you are unsure which component is responsible, start here with a minimal reproduction.
 
-3. Please search in the issue first, and make sure your problem had not been reported before
+## Environment
 
-## 1. Versions
-- What is your wechaty version?
-Answer:
+<!-- Paste the actual output. Node.js 26+ and npm 10+ are required for the current starter.
+If you cannot install, include the failing command and any versions you can obtain. -->
 
-- Which puppet are you using for wechaty? (padchat/puppeteer/padpro/...)
-Answer:
+- Node.js (`node --version`):
+- npm (`npm --version`):
+- OS and architecture:
+- Starter revision (`git rev-parse --short HEAD`, if cloned):
+- Installed versions (`npm ls wechaty wechaty-puppet wechaty-puppet-neo`):
+- Provider (Puppet Neo by default; if different, include its exact package and version):
+- Environment (local, dev container, Cloud Shell, or other):
 
-- What is your wechaty-puppet-XXX（padchat/puppeteer/） version?
-Answer:
+## Describe the bug
 
-- What is your node version? (run `node --version`)
-Answer:
+<!-- What fails: installation, startup, QR scan, login, ding/dong, or something else? -->
 
-- What os are you using
-Answer:
+## Steps to reproduce
 
-## 2. Describe the bug
-Give a clear and concise description of what the bug is.
+<!-- Provide the exact commands and minimal code changes. A fresh checkout normally uses npm install and npm start. -->
 
-## 3. To Reproduce
-This part is very important: if you can not provide any reproduce steps, then the problem will be very hard to be recognized.
+1.
+2.
+3.
 
-Steps to reproduce the behavior:
-1. run '...'
-2. ...
-3. ...
+## Expected behavior
 
-## 4. Expected behavior
-Give a clear and concise description of what you expected to happen.
+<!-- What should happen? -->
 
-## 5. Actual behavior
-If applicable, add screenshots to help explain your problem. But do not paste log screenshots here.
+## Actual behavior
 
+<!-- What happens instead? Include the exact error message, if any. -->
 
-## 6. Full Output Logs
-Set env `WECHATY_LOG=silly` in order to set log level to silly, then we can get the full log (If you dosen't set log env, log level is info as default, we cannot get the full log)
+## Relevant logs
 
-**We need full log instead of log screenshot or log fragments!**
+**Before posting:** Remove tokens, credentials, login QR codes (including URLs and terminal QR blocks), account/contact identifiers, message content, and other personal information. Do not attach a raw `.env` file. Use redacted text logs instead of screenshots where possible.
 
-<details>
-<summary>
-Show Logs
-</summary>
+<!-- Include the relevant output from the failing command, with enough context to show when the failure begins. -->
 
-```shell
-$ WECHATY_LOG=silly node yourbot.js
-
-Question: Paste your FULL(DO NOT ONLY PROVIDE FRAGMENTS) log messages
-Answer:
+```text
 
 ```
 
-</details>
+## Additional context
 
-## 7. Additional context
-Add any other context about the problem here.
-
-[bug]
+<!-- Optional: minimal reproduction repository, linked issues, or diagnostics. Redact sensitive information from any attachments. -->

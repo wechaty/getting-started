@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Wechaty Discord community
+    url: https://discord.gg/7q8NBZbQzt
+    about: Ask general usage and setup questions or get help from the community.
+  - name: Stack Overflow (Wechaty)
+    url: https://stackoverflow.com/questions/tagged/wechaty
+    about: Ask and answer programming questions about Wechaty.
