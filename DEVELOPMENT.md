@@ -44,9 +44,6 @@ Windows.
 - Write smoke tests in `tests/*.test.ts` using `node:test` and
   `node:assert/strict`. Register `t.after()` cleanup before starting bots.
 
-The [CQRS example](./src/cqrs/ding-dong-bot.ts) uses an older API and is
-excluded from TypeScript checks until it is upgraded.
-
 ## Contributing
 
 Discuss substantial changes in an issue before opening a focused pull request.

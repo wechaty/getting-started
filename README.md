@@ -115,7 +115,7 @@ Deno smoke tests are experimental.
 [![Watch the getting-started video](./docs/images/video-tutorial-img.webp)](https://youtu.be/GdmikkU4ZfM?si=cpsuh7RyQjtgLE5F)
 
 - [Documentation](https://wechaty.js.org/docs/) · [API reference](https://wechaty.js.org/docs/api)
-- [More examples](./docs/README.md), including the CQRS example pending its Wechaty 2 upgrade.
+- [More examples and tutorials](./docs/README.md).
 - Starter projects in [Python](https://github.com/wechaty/python-wechaty-getting-started), [Go](https://github.com/wechaty/go-wechaty-getting-started), [Java](https://github.com/wechaty/java-wechaty-getting-started), [.NET](https://github.com/wechaty/dotnet-wechaty-getting-started), [PHP](https://github.com/wechaty/php-wechaty-getting-started), and [Scala](https://github.com/wechaty/scala-wechaty-getting-started).
 - Historical: [Wechaty 0.x starter](https://github.com/wechaty/getting-started/tree/v0.x) · [2017 tutorial](https://wechaty.js.org/2017/01/01/getting-started-wechaty/) (older API).
 

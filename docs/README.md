@@ -8,11 +8,8 @@ The `src/` directory provides starter bots for learning Wechaty 2 with Node.js 2
 | --- | --- |
 | [ding-dong-bot.ts](../src/ding-dong-bot.ts) | Recommended starter template using `PuppetNeo` |
 
-## CQRS (Pending Upgrade)
-
-| Filename | Description |
-| --- | --- |
-| [cqrs/ding-dong-bot.ts](../src/cqrs/ding-dong-bot.ts) | CQRS ding-dong bot example (excluded from root `tsconfig.json` pending Wechaty 2 upgrade) |
+The legacy CQRS example (`wechaty-cqrs`) has been retired: the package only
+supports Wechaty 1.x, so it cannot run with Wechaty 2.
 
 ## Tutorials
 
