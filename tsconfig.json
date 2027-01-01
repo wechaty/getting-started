@@ -34,9 +34,7 @@
   "exclude": [
     "node_modules/",
     "dist/",
-    "tests/fixtures/",
-    // wechaty-cqrs is not installed with the Wechaty 2 starter.
-    "src/cqrs/**"
+    "tests/fixtures/"
   ],
   "include": [
     "src/**/*.ts",
