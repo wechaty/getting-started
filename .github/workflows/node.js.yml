@@ -58,4 +58,5 @@ jobs:
       with:
         deno-version: 2.9.8
     - run: npm install
+    - run: npm run test:startup:deno
     - run: npm run test:unit:deno

@@ -43,3 +43,11 @@ Discuss substantial changes in an issue before opening a focused pull request.
 Run the relevant checks and update documentation with your change. See the
 [Wechaty contribution guide](https://github.com/wechaty/wechaty/blob/main/CONTRIBUTING.md)
 or join the [Discord community](https://discord.gg/7q8NBZbQzt).
+
+## Deno starter smoke test
+
+On Linux with GNU timeout and Deno 2.9.8, run `npm run test:startup:deno`
+after `npm install`. This launches `src/ding-dong-bot.ts` as the main module.
+A test preload simulates Neo login and checks that the terminal receives
+the expected QR payload exactly once. No WeChat account is needed.
+The separate `npm run test:unit:deno` suite includes the live Neo check.
