@@ -9,6 +9,7 @@ Leave `package-lock.json` untracked so CI tests the declared dependency ranges.
 ```sh
 npm start           # Native starter
 npm run start:rxjs  # Standalone RxJS starter
+npm run start:cqrs  # Command and query starter
 npm test            # Lint, type-check and run smoke tests
 ```
 
@@ -19,7 +20,7 @@ The optional `npm run test:unit:deno` job tracks experimental Deno support.
 The full suite checks Neo's QR login and needs network access. To run
 the [starter tests](./tests/wechaty-puppet-mock.test.ts) offline, use
 `node --test tests/wechaty-puppet-mock.test.ts`. They import the same
-`createBot` functions as the two examples and use Puppet Mock for delivery.
+`createBot` functions as all three examples and use Puppet Mock for delivery.
 
 ## Coding and tests
 
@@ -34,8 +35,9 @@ the [starter tests](./tests/wechaty-puppet-mock.test.ts) offline, use
 - Write smoke tests in `tests/*.test.ts` using `node:test` and
   `node:assert/strict`. Register `t.after()` cleanup before starting bots.
 
-The [CQRS example](./src/cqrs/ding-dong-bot.ts) uses an older API and is
-excluded from TypeScript checks until it is upgraded.
+The [CQRS example](./src/cqrs/ding-dong-bot.ts) uses pinned GitHub
+candidates until the compatible packages are released. Their package
+preparation runs during install. The starters run directly from TypeScript.
 
 ## Contributing
 

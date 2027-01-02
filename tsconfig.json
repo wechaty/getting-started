@@ -17,7 +17,5 @@
     "skipLibCheck": true,
     "lib": ["ESNext", "DOM"]
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"],
-  // The legacy CQRS example needs a Wechaty 2 compatible package.
-  "exclude": ["src/cqrs/**"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
