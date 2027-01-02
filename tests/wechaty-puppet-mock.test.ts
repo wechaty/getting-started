@@ -81,6 +81,8 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
     await start(bot)
     assert.deepEqual(replies, ['startup/dong'])
     assert.equal(getEventListeners(bot, 'message').length, 1)
+    bot.emitError(new Error('QR login unavailable'))
+    assert.ok(errors.mock.calls.some(call => call.arguments.includes('QR login unavailable')))
     receive('self', 'ding', true)
     receive('other', 'Ding')
     receive('image', 'ding', false, types.Message.Image)

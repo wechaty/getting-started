@@ -38,6 +38,7 @@ export async function startBot (bot: Wechaty): Promise<void> {
       qrcodeTerminal.generate(qrcode, { small: true })
     }
   })
+  bot.addEventListener('error', ({ detail }) => log.error('RxBot', '%s', detail.message))
   bot.addEventListener('login', () => log.info('RxBot', 'Logged in'))
   bot.addEventListener('logout', () => log.info('RxBot', 'Logged out'))
 
