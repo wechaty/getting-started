@@ -35,7 +35,7 @@
     "qrcode-terminal": "^0.12.0",
     "rxjs": "^7.8.2",
     "wechaty": ">=2.0.0-alpha.21",
-    "wechaty-cqrs": "github:wechaty/cqrs#8bd611445d5e6bcb37f8137d6233bb53bd17a851",
+    "wechaty-cqrs": "github:wechaty/cqrs#8ce37f73a7e578304a5c4993d31627e78d7314ce",
     "wechaty-puppet-neo": "^0.1.3"
   },
   "devDependencies": {
