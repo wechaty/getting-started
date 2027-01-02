@@ -7,83 +7,123 @@
  */
 
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
+import { getEventListeners } from 'node:events'
 import { readdir } from 'node:fs/promises'
 import { test } from 'node:test'
-import { promisify } from 'node:util'
 
-import { Wechaty } from 'wechaty'
-import {
-  mock,
-  PuppetMock,
-} from 'wechaty-puppet-mock'
+import { Wechaty, log, types } from 'wechaty'
+import { mock, PuppetMock } from 'wechaty-puppet-mock'
 
-test('wechaty-puppet-mock scan', { timeout: 120_000 }, async (t) => {
+import { createBot as native } from '../src/ding-dong-bot.ts'
+import { createBot as rxjs } from '../src/rxjs/ding-dong-bot.ts'
+
+test('Puppet Mock scan', { timeout: 15_000 }, async t => {
   const mocker = new mock.Mocker()
   mocker.use(mock.SimpleEnvironment())
-  const puppetMock = new PuppetMock({ mocker })
+  const bot = new Wechaty({ puppet: new PuppetMock({ mocker }) })
+  t.after(async () => { await bot.stop() })
 
-  const bot = new Wechaty({ puppet: puppetMock })
-
-  t.after(async () => {
-    await bot.stop()
-  })
-
-  const future = bot.next('scan')
+  const scan = bot.next('scan')
   await bot.start()
-  const { qrcode } = await future
-
-  assert.ok(qrcode)
-  assert.ok(bot.puppet, `Puppet ${bot.puppet} v${bot.puppet.version()} smoke testing passed.`)
+  assert.ok((await scan).qrcode)
 })
 
-test('wechaty-puppet-mock ding-dong', { timeout: 120_000 }, async (t) => {
-  const mocker = new mock.Mocker()
-  const puppetMock = new PuppetMock({ mocker })
+for (const [name, createBot] of Object.entries({ native, rxjs })) {
+  test(`${name} replies once in the original chat after a restart`, { timeout: 15_000 }, async t => {
+    const puppet = new PuppetMock()
+    const bot = createBot({ puppet })
+    t.after(async () => { await bot.stop() })
 
-  const bot = new Wechaty({
-    puppet: puppetMock,
+    const me = puppet.mocker.createContact({ name: 'Bot' })
+    const peer = puppet.mocker.createContact({ name: 'Peer' })
+    const room = puppet.mocker.createRoom({ memberIdList: [me.id, peer.id] })
+    const writes = t.mock.method(puppet, 'messageSendText')
+
+    // Restart the same bot to catch listeners registered twice.
+    await bot.start()
+    await bot.stop()
+    await bot.start()
+    const login = bot.next('login')
+    puppet.mocker.login(me)
+    await login
+
+    for (const [target, recipient] of [[room, room], [me, peer]] as const) {
+      const received = new Promise<void>(resolve => {
+        recipient.on('message', msg => {
+          if (msg.text() === 'dong') resolve()
+        })
+      })
+      peer.say('ding').to(target)
+      await received
+    }
+
+    // Counting writes also catches a duplicate private reply to the room member.
+    assert.deepEqual(writes.mock.calls.map(call => call.arguments.slice(0, 2)), [
+      [room.id, 'dong'],
+      [peer.id, 'dong'],
+    ])
   })
 
-  t.after(async () => {
-    await bot.stop().catch(() => undefined)
-  })
+  test(`${name} listens at startup and recovers after a failed reply`, { timeout: 15_000 }, async t => {
+    const bot = createBot({ puppet: new PuppetMock() })
+    t.after(async () => { await bot.stop() })
+    const errors = t.mock.method(log, 'error', (..._args: unknown[]) => {})
+    const info = t.mock.method(log, 'info', (..._args: unknown[]) => {})
+    const unreadable = new Error('missing payload')
+    const failure = new Error('reply failed')
+    const replies: string[] = []
 
-  const botContact = mocker.createContact({ name: 'Bot' })
-  const userContact = mocker.createContact({ name: 'User' })
+    /** Deliver controlled SDK events, including one rejected send. */
+    function receive (chat: string, text = 'ding', self = false, type: types.Message = types.Message.Text) {
+      bot.dispatchEvent(new CustomEvent('message', {
+        detail: {
+          type: () => type,
+          self: () => self,
+          text: () => text,
+          say: async (reply: string) => {
+            replies.push(chat + '/' + reply)
+            if (chat === 'offline') throw failure
+          },
+        },
+      }))
+    }
 
-  const replyFuture = new Promise<string>((resolve) => {
-    userContact.on('message', (msg) => {
-      if (msg.text() === 'dong') {
-        resolve(msg.text() ?? '')
-      }
-    })
-  })
+    bot.addEventListener('start', () => receive('startup'), { once: true })
+    await bot.start()
+    assert.deepEqual(replies, ['startup/dong'])
+    assert.equal(getEventListeners(bot, 'message').length, 1)
+    bot.emitError(new Error('QR login unavailable'))
+    assert.ok(errors.mock.calls.some(call => call.arguments.includes('QR login unavailable')))
+    receive('self', 'ding', true)
+    receive('other', 'Ding')
+    receive('image', 'ding', false, types.Message.Image)
+    bot.dispatchEvent(new CustomEvent('message', {
+      detail: { type: () => { throw unreadable } },
+    }))
+    receive('offline')
+    await new Promise(resolve => setImmediate(resolve))
+    for (const error of [unreadable, failure]) {
+      assert.equal(errors.mock.calls.filter(call => call.arguments.includes(error)).length, 1)
+    }
+    receive('peer')
+    assert.deepEqual(replies, ['startup/dong', 'offline/dong', 'peer/dong'])
 
-  bot.addEventListener('message', async ({ detail: msg }) => {
-    if (msg.text() === 'ding') {
-      await msg.say('dong')
+    if (createBot === rxjs) {
+      const counts = info.mock.calls.filter(call => call.arguments[0] === 'RxBot').map(call => call.arguments[2])
+      assert.deepEqual(counts, [1, 2, 3, 4, 5, 6, 7])
+      await bot.stop()
+      assert.equal(getEventListeners(bot, 'message').length, 0)
     }
   })
+}
 
-  const loginFuture = bot.next('login')
-  await bot.start()
-  mocker.login(botContact)
-  await loginFuture
-
-  userContact.say('ding').to(botContact)
-  const reply = await replyFuture
-
-  assert.equal(reply, 'dong')
-})
-
-test('starter bot handles events and uses a puppet', async () => {
-  const run = promisify(execFile)
-  await run(process.env['NODE_BINARY'] || process.execPath, [
-    '--experimental-test-module-mocks',
-    'tests/fixtures/starter-bot-harness.ts',
-    'src/ding-dong-bot.ts',
-  ], { timeout: 30_000 })
+test('RxJS releases its listener when startup fails', { timeout: 15_000 }, async t => {
+  const puppet = new PuppetMock()
+  const bot = rxjs({ puppet })
+  t.after(async () => { await bot.stop() })
+  t.mock.method(puppet, 'onStart', async () => { throw new Error('startup failed') })
+  await assert.rejects(bot.start(), /startup failed/)
+  assert.equal(getEventListeners(bot, 'message').length, 0)
 })
 
 test('all source files are named ding-dong-bot.ts', async () => {

@@ -1,45 +1,23 @@
 {
   "compilerOptions": {
-    "target": "esnext",
+    "noEmit": true,
+    "target": "ESNext",
     "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "rewriteRelativeImportExtensions": true,
+    "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
-    "isolatedModules": true,
-    "traceResolution": false,
-    "noLib": false,
-    "resolveJsonModule": false,
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
+    "verbatimModuleSyntax": true,
     "strict": true,
-    "noEmitOnError": true,
-    "noUnusedLocals": true,
     "noImplicitReturns": true,
     "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,
     "noPropertyAccessFromIndexSignature": true,
     "noFallthroughCasesInSwitch": true,
-    "strictNullChecks": true,
-    "noImplicitAny": true,
+    "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noImplicitThis": true,
-    "forceConsistentCasingInFileNames": true,
-    "outDir": "dist",
-    "lib": ["ESNext", "DOM"],
-    "verbatimModuleSyntax": true
+    "skipLibCheck": true,
+    "lib": ["ESNext", "DOM"]
   },
-  "exclude": [
-    "node_modules/",
-    "dist/",
-    "tests/fixtures/",
-    // wechaty-cqrs is not installed with the Wechaty 2 starter.
-    "src/cqrs/**"
-  ],
-  "include": [
-    "src/**/*.ts",
-    "tests/**/*.test.ts"
-  ]
+  "include": ["src/**/*.ts", "tests/**/*.ts"],
+  // The legacy CQRS example needs a Wechaty 2 compatible package.
+  "exclude": ["src/cqrs/**"]
 }
