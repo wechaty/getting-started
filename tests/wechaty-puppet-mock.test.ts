@@ -59,6 +59,7 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
     t.after(async () => { await bot.stop() })
     const errors = t.mock.method(log, 'error', (..._args: unknown[]) => {})
     const info = t.mock.method(log, 'info', (..._args: unknown[]) => {})
+    const unreadable = new Error('missing payload')
     const failure = new Error('reply failed')
     const replies: string[] = []
 
@@ -86,15 +87,20 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
     receive('self', 'ding', true)
     receive('other', 'Ding')
     receive('image', 'ding', false, types.Message.Image)
+    bot.dispatchEvent(new CustomEvent('message', {
+      detail: { type: () => { throw unreadable } },
+    }))
     receive('offline')
     await new Promise(resolve => setImmediate(resolve))
-    assert.equal(errors.mock.calls.filter(call => call.arguments.includes(failure)).length, 1)
+    for (const error of [unreadable, failure]) {
+      assert.equal(errors.mock.calls.filter(call => call.arguments.includes(error)).length, 1)
+    }
     receive('peer')
     assert.deepEqual(replies, ['startup/dong', 'offline/dong', 'peer/dong'])
 
     if (start === rxjs) {
       const counts = info.mock.calls.filter(call => call.arguments[0] === 'RxBot').map(call => call.arguments[2])
-      assert.deepEqual(counts, [1, 2, 3, 4, 5, 6])
+      assert.deepEqual(counts, [1, 2, 3, 4, 5, 6, 7])
       await bot.stop()
       assert.equal(getEventListeners(bot, 'message').length, 0)
     }

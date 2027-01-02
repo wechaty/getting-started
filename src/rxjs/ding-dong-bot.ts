@@ -2,7 +2,7 @@
 /** Share incoming Wechaty messages between a reply handler and a passive counter. */
 import 'dotenv/config'
 
-import { filter, fromEvent, map, scan, share } from 'rxjs'
+import { fromEvent, map, scan, share } from 'rxjs'
 import { ScanStatus, Wechaty, log, types, type Message } from 'wechaty'
 import { PuppetNeo } from 'wechaty-puppet-neo'
 import qrcodeTerminal from 'qrcode-terminal'
@@ -14,11 +14,14 @@ function observeMessages (bot: Wechaty) {
     share(),
   )
 
-  // Only this observer sends. Handle each rejection without ending the stream.
-  const replies = messages$.pipe(
-    filter(msg => msg.type() === types.Message.Text && !msg.self() && msg.text() === 'ding'),
-  ).subscribe(msg => {
-    msg.say('dong').catch(error => log.error('RxBot', 'Reply failed: %s', error))
+  // Handle errors per message so a bad payload or a failed send cannot end the stream.
+  const replies = messages$.subscribe(async msg => {
+    try {
+      if (msg.type() !== types.Message.Text || msg.self()) return
+      if (msg.text() === 'ding') await msg.say('dong')
+    } catch (error) {
+      log.error('RxBot', 'Reply failed: %s', error)
+    }
   })
 
   const counter = messages$.pipe(
