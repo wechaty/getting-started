@@ -9,7 +9,7 @@
 
 Send `ding` from another account and the bot replies `dong` in the same
 private chat or room. Try the [native starter](./src/ding-dong-bot.ts) first,
-then compare it with the [RxJS starter](./src/rxjs/ding-dong-bot.ts).
+then try [RxJS](./src/rxjs/ding-dong-bot.ts) and [CQRS](./src/cqrs/ding-dong-bot.ts).
 
 ## Run the bot
 
@@ -59,6 +59,23 @@ in the chat and an event count in the terminal. The [RxJS starter](./src/rxjs/di
 shares one listener between the reply handler and a counter. Only the
 reply handler sends messages.
 
+## Try CQRS
+
+Stop the other bots and run the third example.
+
+```sh
+npm run start:cqrs
+```
+
+The [CQRS starter](./src/cqrs/ding-dong-bot.ts) separates three steps.
+A message event carries an ID. A query reads the message. A command sends
+one reply to the original chat. Send `ding` from a second account privately
+and in a room to see where each reply goes.
+
+Subscribe only once to each command. Another subscription dispatches it
+again in this compatibility release. The review versions of CQRS and Redux
+are pinned to GitHub commits, so installation requires Git and GitHub access.
+
 ## Google Cloud Shell
 
 For a browser-based environment, follow the
@@ -92,7 +109,7 @@ Deno smoke tests are experimental.
 [![Watch the getting-started video](./docs/images/video-tutorial-img.webp)](https://youtu.be/GdmikkU4ZfM?si=cpsuh7RyQjtgLE5F)
 
 - [Documentation](https://wechaty.js.org/docs/) · [API reference](https://wechaty.js.org/docs/api)
-- [More examples](./docs/README.md), including the CQRS example pending its Wechaty 2 upgrade.
+- [More examples](./docs/README.md).
 - Starter projects in [Python](https://github.com/wechaty/python-wechaty-getting-started), [Go](https://github.com/wechaty/go-wechaty-getting-started), [Java](https://github.com/wechaty/java-wechaty-getting-started), [.NET](https://github.com/wechaty/dotnet-wechaty-getting-started), [PHP](https://github.com/wechaty/php-wechaty-getting-started), and [Scala](https://github.com/wechaty/scala-wechaty-getting-started).
 - Historical: [Wechaty 0.x starter](https://github.com/wechaty/getting-started/tree/v0.x) · [2017 tutorial](https://wechaty.js.org/2017/01/01/getting-started-wechaty/) (older API).
 

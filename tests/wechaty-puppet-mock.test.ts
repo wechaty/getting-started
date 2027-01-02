@@ -14,6 +14,7 @@ import { test } from 'node:test'
 import { Wechaty, log, types } from 'wechaty'
 import { mock, PuppetMock } from 'wechaty-puppet-mock'
 
+import { createBot as cqrs } from '../src/cqrs/ding-dong-bot.ts'
 import { createBot as native } from '../src/ding-dong-bot.ts'
 import { createBot as rxjs } from '../src/rxjs/ding-dong-bot.ts'
 
@@ -28,7 +29,7 @@ test('Puppet Mock scan', { timeout: 15_000 }, async t => {
   assert.ok((await scan).qrcode)
 })
 
-for (const [name, createBot] of Object.entries({ native, rxjs })) {
+for (const [name, createBot] of Object.entries({ native, rxjs, cqrs })) {
   test(`${name} replies once in the original chat after a restart`, { timeout: 15_000 }, async t => {
     const puppet = new PuppetMock()
     const bot = createBot({ puppet })
@@ -63,7 +64,9 @@ for (const [name, createBot] of Object.entries({ native, rxjs })) {
       [peer.id, 'dong'],
     ])
   })
+}
 
+for (const [name, createBot] of Object.entries({ native, rxjs })) {
   test(`${name} listens at startup and recovers after a failed reply`, { timeout: 15_000 }, async t => {
     const bot = createBot({ puppet: new PuppetMock() })
     t.after(async () => { await bot.stop() })
@@ -131,4 +134,41 @@ test('all source files are named ding-dong-bot.ts', async () => {
   for (const entry of entries) {
     if (!entry.isDirectory()) assert.equal(entry.name, 'ding-dong-bot.ts')
   }
+})
+
+test('CQRS ignores self and unrelated messages and recovers after a failed send', { timeout: 15_000 }, async t => {
+  const puppet = new PuppetMock()
+  const bot = cqrs({ puppet })
+  t.after(async () => { await bot.stop() })
+  const me = puppet.mocker.createContact({ name: 'Bot' })
+  const peer = puppet.mocker.createContact({ name: 'Peer' })
+  const writes = t.mock.method(puppet, 'messageSendText')
+  writes.mock.mockImplementationOnce(async () => { throw new Error('offline') })
+  const failed = new Promise<void>(resolve => {
+    t.mock.method(log, 'error', (...args: unknown[]) => {
+      if (args[0] === 'CqrsBot' && args[1] === 'Could not process message') resolve()
+    })
+  })
+  await bot.start()
+  const login = bot.next('login')
+  puppet.mocker.login(me)
+  await login
+
+  for (const [sender, text, target] of [[me, 'ding', peer], [peer, 'Ding', me]] as const) {
+    const seen = bot.next('message')
+    sender.say(text).to(target)
+    await seen
+  }
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(writes.mock.calls.length, 0)
+  peer.say('ding').to(me)
+  await failed
+  const delivered = new Promise<void>(resolve => {
+    peer.on('message', msg => {
+      if (msg.text() === 'dong') resolve()
+    })
+  })
+  peer.say('ding').to(me)
+  await delivered
+  assert.equal(writes.mock.calls.length, 2)
 })

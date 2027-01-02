@@ -18,151 +18,76 @@
  *   limitations under the License.
  *
  */
-import * as WECHATY from 'wechaty'
-import * as CQRS    from 'wechaty-cqrs'
+/**
+ * Observe a message event, query its payload and issue one reply command.
+ * The application owns the bot's lifetime. CQRS owns the command and query bus.
+ */
+import 'dotenv/config'
 
-import {
-  of,
-  merge,
-  defer,
-}                   from 'rxjs'
-import {
-  filter,
-  ignoreElements,
-  map,
-  mergeMap,
-  takeUntil,
-  tap,
-  finalize,
-  switchMap,
-}                   from 'rxjs/operators'
+import qrcodeTerminal from 'qrcode-terminal'
+import { firstValueFrom, fromEvent, takeUntil } from 'rxjs'
+import { ScanStatus, Wechaty, log, types, type WechatyOptions } from 'wechaty'
+import * as CQRS from 'wechaty-cqrs'
+import { PuppetNeo } from 'wechaty-puppet-neo'
 
-
-const onScan$ = (source$: CQRS.BusObs) => CQRS.events$.scanReceivedEvent$(source$).pipe(
-  map(scanReceivedEvent => scanReceivedEvent.payload),
-  tap(({ qrcode, status }) => {
-    const qrStatusList = [
-      WECHATY.types.ScanStatus.Waiting,
-      WECHATY.types.ScanStatus.Timeout,
-    ]
-    if (qrcode && qrStatusList.includes(status)) {
-      const qrcodeImageUrl = [
-        'https://wechaty.js.org/qrcode/',
-        encodeURIComponent(qrcode),
-      ].join('')
-
-      console.info('onScan: %s(%s) - %s', WECHATY.types.ScanStatus[status], status, qrcodeImageUrl)
-    } else {
-      console.info('onScan: %s(%s)', WECHATY.types.ScanStatus[status], status)
-    }
-  }),
-)
-
-const onMessage$ = (bus$: CQRS.Bus) => CQRS.events$.messageReceivedEvent$(bus$).pipe(
-  tap(messageReceivedEvent => console.info('messageReceivedEvent', messageReceivedEvent)),
-  mergeMap(messageReceivedEvent => of(messageReceivedEvent.payload.messageId).pipe(
-    /**
-     * message -> sayable
-     */
-    map(messageId => CQRS.duck.actions.getSayablePayloadQuery(
-      messageReceivedEvent.meta.puppetId,
-      messageId,
-    )),
-    mergeMap(CQRS.execute$(bus$)(CQRS.duck.actions.getSayablePayloadQuery)),
-    map(sayablePayloadGotMessage => sayablePayloadGotMessage.payload),
-    filter(Boolean),
-    tap(sayable => console.info('sayable:', sayable)),
-
-    /**
-     * sayable -> ding
-     */
-    filter(CQRS.sayables.isText),
-    map(sayable => sayable.payload.text),
-    filter(text => text === 'ding'),
-    tap(text => console.info('text:', text)),
-
-    mergeMap(() => of(messageReceivedEvent).pipe(
-      /**
-       * ding -> talkerId
-       */
-      map(messageReceivedEvent => CQRS.duck.actions.getMessagePayloadQuery(messageReceivedEvent.meta.puppetId, messageReceivedEvent.payload.messageId)),
-      mergeMap(CQRS.execute$(bus$)(CQRS.duck.actions.getMessagePayloadQuery)),
-      /**
-       * Huan(202203): `.fromId` deprecated, will be removed after v2.0
-       */
-      map(messagePayloadGotMmessage => messagePayloadGotMmessage.payload?.talkerId || messagePayloadGotMmessage.payload?.fromId),
-      filter(Boolean),
-      tap(talkerId => console.info('talkerId:', talkerId)),
-
-      /**
-       * talkerId -> command
-       */
-      map(talkerId => CQRS.duck.actions.sendMessageCommand(
-        messageReceivedEvent.meta.puppetId,
-        talkerId,
-        CQRS.sayables.text('dong'),
-      )),
-      tap(command => console.info('sendMessageCommand:', command)),
-
-      /**
-       * execute command (return MessageSentMessage)
-       */
-      mergeMap(CQRS.execute$(bus$)(CQRS.duck.actions.sendMessageCommand)),
-    )),
-  )),
-)
-
-async function cqrsWechaty () {
-  const wechaty = WECHATY.WechatyBuilder.build({ name: 'ding-dong-bot' })
-  await wechaty.init()
-
-  // wechaty.on('message', m => console.info('message:', String(m)))
-
-  const bus$ = CQRS.from(wechaty)
-
-  return {
-    bus$,
-    puppetId: wechaty.puppet.id,
+/** Keep login credentials in the terminal. */
+function onScan (qrcode: string, status: ScanStatus): void {
+  if (qrcode && (status === ScanStatus.Waiting || status === ScanStatus.Timeout)) {
+    qrcodeTerminal.generate(qrcode, { small: true })
   }
 }
 
-async function main () {
-  const {
-    bus$,
-    puppetId,
-  }             = await cqrsWechaty()
+/** Read the original conversation before deciding whether to write. */
+async function onMessage (bot: Wechaty, bus: CQRS.Bus, messageId: string, signal: AbortSignal): Promise<void> {
+  if (!bot.isLoggedIn) return
+  const puppetId = bot.puppet.id
+  const self = bot.puppet.currentUserId
+  const execute = CQRS.execute$(bus)
 
-  const onStartedEvent$ = (bus$: CQRS.Bus) => CQRS.events$.startedEvent$(bus$).pipe(
-    switchMap(() => merge(
-      onScan$(bus$),
-      onMessage$(bus$),
-    ).pipe(
-      takeUntil(CQRS.events$.stoppedEvent$(bus$)),
-    )),
-  )
+  const query = CQRS.queries.GetMessagePayloadQuery(puppetId, messageId)
+  const result = await firstValueFrom(execute(query))
+  if (result.meta.gerror) throw new Error('Message query failed')
 
-  const main$ = defer(() => of(CQRS.duck.actions.startCommand(puppetId))).pipe(
-    mergeMap(startCommand => merge(
-      onStartedEvent$(bus$),
-      CQRS.execute$(bus$)(CQRS.duck.actions.startCommand)(startCommand),
-    )),
-    ignoreElements(),
-    finalize(() => bus$.next(CQRS.duck.actions.stopCommand(puppetId))),
-  )
+  const { message } = result.payload
+  if (!message || message.type !== types.Message.Text || message.text !== 'ding') return
+  if (!message.talkerId || message.talkerId === self) return
 
-  /**
-   * Enable logging all bus events to console
-   */
-  // bus$.subscribe(event => console.info('bus$ event:', event))
+  // A room reply stays in the room. Only reply privately to a verified direct message.
+  const destination = message.roomId ?? (message.listenerId === self ? message.talkerId : undefined)
+  if (!destination || signal.aborted || !bot.isLoggedIn || bot.puppet.currentUserId !== self) return
 
-  /**
-   * Bootstrap the main system
-   */
-  main$.subscribe()
+  // Subscribe once. Subscribing again would send another reply.
+  const command = CQRS.commands.SendMessageCommand(puppetId, destination, CQRS.sayables.text('dong'))
+  const reply = await firstValueFrom(execute(command))
+  if (reply.meta.gerror) throw new Error('Reply failed')
 }
 
-/**
- * No top-level await here: for CJS compatible when building Dual-ESM-CJS module
- */
-main()
-  .catch(console.error)
+/** Attach the bus and its consumers before startup. Each run gets fresh subscriptions. */
+export function createBot (options: WechatyOptions): Wechaty {
+  const bot = new Wechaty(options)
+  const bus = CQRS.from(bot)
+
+  bot.addEventListener('scan', ({ detail }) => onScan(detail.qrcode, detail.status))
+  bot.addEventListener('login', () => log.info('CqrsBot', 'Logged in'))
+  bot.addEventListener('logout', () => log.info('CqrsBot', 'Logged out'))
+  bot.addEventListener('error', () => log.error('CqrsBot', 'Bot error'))
+
+  bot.useScoped((bot, { signal }) => {
+    const messages = CQRS.events$.MESSAGE_RECEIVED_EVENT$(bus)
+    messages.pipe(takeUntil(fromEvent(signal, 'abort'))).subscribe(({ payload }) => {
+      onMessage(bot, bus, payload.messageId, signal).catch(() => {
+        if (!signal.aborted) log.error('CqrsBot', 'Could not process message')
+      })
+    })
+  })
+
+  return bot
+}
+
+if (import.meta.main) {
+  const bot = createBot({
+    name: 'cqrs-ding-dong-bot',
+    puppet: new PuppetNeo(),
+  })
+  await bot.start()
+}
