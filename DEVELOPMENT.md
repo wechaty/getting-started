@@ -19,7 +19,7 @@ The optional `npm run test:unit:deno` job tracks experimental Deno support.
 The full suite checks Neo's QR login and needs network access. To run
 the [starter tests](./tests/wechaty-puppet-mock.test.ts) offline, use
 `node --test tests/wechaty-puppet-mock.test.ts`. They import the same
-`startBot` functions as the two examples and use Puppet Mock for delivery.
+`createBot` functions as the two examples and use Puppet Mock for delivery.
 
 ## Coding and tests
 

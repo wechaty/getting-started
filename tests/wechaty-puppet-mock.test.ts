@@ -1,4 +1,11 @@
-/** Run the native and RxJS starters in process with a simulated WeChat account. */
+#!/usr/bin/env node
+/**
+ * Smoke tests for Wechaty with `wechaty-puppet-mock`.
+ *
+ * Verifies that `Wechaty` starts a mocked bot, emits a `scan` event,
+ * handles a `ding` -> `dong` message roundtrip, and that the starter bot handles events.
+ */
+
 import assert from 'node:assert/strict'
 import { getEventListeners } from 'node:events'
 import { readdir } from 'node:fs/promises'
@@ -7,8 +14,8 @@ import { test } from 'node:test'
 import { Wechaty, log, types } from 'wechaty'
 import { mock, PuppetMock } from 'wechaty-puppet-mock'
 
-import { startBot as native } from '../src/ding-dong-bot.ts'
-import { startBot as rxjs } from '../src/rxjs/ding-dong-bot.ts'
+import { createBot as native } from '../src/ding-dong-bot.ts'
+import { createBot as rxjs } from '../src/rxjs/ding-dong-bot.ts'
 
 test('Puppet Mock scan', { timeout: 15_000 }, async t => {
   const mocker = new mock.Mocker()
@@ -21,10 +28,10 @@ test('Puppet Mock scan', { timeout: 15_000 }, async t => {
   assert.ok((await scan).qrcode)
 })
 
-for (const [name, start] of Object.entries({ native, rxjs })) {
-  test(`${name} replies once in the original chat`, { timeout: 15_000 }, async t => {
+for (const [name, createBot] of Object.entries({ native, rxjs })) {
+  test(`${name} replies once in the original chat after a restart`, { timeout: 15_000 }, async t => {
     const puppet = new PuppetMock()
-    const bot = new Wechaty({ puppet })
+    const bot = createBot({ puppet })
     t.after(async () => { await bot.stop() })
 
     const me = puppet.mocker.createContact({ name: 'Bot' })
@@ -32,7 +39,10 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
     const room = puppet.mocker.createRoom({ memberIdList: [me.id, peer.id] })
     const writes = t.mock.method(puppet, 'messageSendText')
 
-    await start(bot)
+    // Restart the same bot to catch listeners registered twice.
+    await bot.start()
+    await bot.stop()
+    await bot.start()
     const login = bot.next('login')
     puppet.mocker.login(me)
     await login
@@ -55,7 +65,7 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
   })
 
   test(`${name} listens at startup and recovers after a failed reply`, { timeout: 15_000 }, async t => {
-    const bot = new Wechaty({ puppet: new PuppetMock() })
+    const bot = createBot({ puppet: new PuppetMock() })
     t.after(async () => { await bot.stop() })
     const errors = t.mock.method(log, 'error', (..._args: unknown[]) => {})
     const info = t.mock.method(log, 'info', (..._args: unknown[]) => {})
@@ -79,7 +89,7 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
     }
 
     bot.addEventListener('start', () => receive('startup'), { once: true })
-    await start(bot)
+    await bot.start()
     assert.deepEqual(replies, ['startup/dong'])
     assert.equal(getEventListeners(bot, 'message').length, 1)
     bot.emitError(new Error('QR login unavailable'))
@@ -98,7 +108,7 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
     receive('peer')
     assert.deepEqual(replies, ['startup/dong', 'offline/dong', 'peer/dong'])
 
-    if (start === rxjs) {
+    if (createBot === rxjs) {
       const counts = info.mock.calls.filter(call => call.arguments[0] === 'RxBot').map(call => call.arguments[2])
       assert.deepEqual(counts, [1, 2, 3, 4, 5, 6, 7])
       await bot.stop()
@@ -109,10 +119,10 @@ for (const [name, start] of Object.entries({ native, rxjs })) {
 
 test('RxJS releases its listener when startup fails', { timeout: 15_000 }, async t => {
   const puppet = new PuppetMock()
-  const bot = new Wechaty({ puppet })
+  const bot = rxjs({ puppet })
   t.after(async () => { await bot.stop() })
   t.mock.method(puppet, 'onStart', async () => { throw new Error('startup failed') })
-  await assert.rejects(rxjs(bot), /startup failed/)
+  await assert.rejects(bot.start(), /startup failed/)
   assert.equal(getEventListeners(bot, 'message').length, 0)
 })
 
