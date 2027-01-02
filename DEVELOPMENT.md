@@ -20,15 +20,16 @@ committed lockfile so dependency-range conflicts surface in CI.
 ## Run and verify
 
 ```sh
-npm start         # Run the starter bot directly from TypeScript
-npm test          # Lint, type-check, and run Node.js smoke tests
-npm run build     # Compile to dist/
+npm start          # Native starter
+npm run start:rxjs # Standalone RxJS starter
+npm test           # Lint, type-check, and run Node.js smoke tests
+npm run build      # Compile to dist/
 ```
 
 For focused checks, use `npm run lint` or `npm run test:smoke`. The optional
 `npm run test:unit:deno` runs the smoke tests with Deno; Deno support and its CI
 job are experimental. It does not replace the TypeScript check in `npm test`.
-CI runs `npm install` and `npm test` on Node.js 26 across Linux, macOS, and
+CI runs `npm install`, `npm run build` and `npm test` on Node.js 26 across Linux, macOS, and
 Windows.
 
 ## Coding and tests
@@ -43,6 +44,12 @@ Windows.
   consistent, and add focused tests for behavior changes.
 - Write smoke tests in `tests/*.test.ts` using `node:test` and
   `node:assert/strict`. Register `t.after()` cleanup before starting bots.
+
+The [starter harness](./tests/fixtures/starter-bot-harness.ts) runs each entry
+point with controlled SDK events. It checks startup, routing, self messages,
+non-text messages and recovery after a failed send. The RxJS checks also
+cover subscription cleanup on stop and failed startup. The [routing tests](./tests/fixtures/starter-routing.ts)
+use Puppet Mock to verify one room reply and one private reply.
 
 The [CQRS example](./src/cqrs/ding-dong-bot.ts) uses an older API and is
 excluded from TypeScript checks until it is upgraded.

@@ -14,7 +14,7 @@ Wechaty 2.
 Here's a simplified overview of the [starter bot](./src/ding-dong-bot.ts):
 
 ```ts
-import { log, ScanStatus, Wechaty } from 'wechaty'
+import { log, ScanStatus, types, Wechaty } from 'wechaty'
 import { PuppetNeo } from 'wechaty-puppet-neo'
 import qrcodeTerminal from 'qrcode-terminal'
 
@@ -25,10 +25,8 @@ bot.addEventListener('scan', ({ detail: { qrcode, status } }) => {
     qrcodeTerminal.generate(qrcode, { small: true })
   }
 })
-bot.addEventListener('login', ({ detail: user }) => log.info('StarterBot', '%s login', user))
-bot.addEventListener('logout', ({ detail }) => log.info('StarterBot', '%s logout', detail.contact))
 bot.addEventListener('message', ({ detail: msg }) => {
-  if (msg.text() === 'ding') {
+  if (msg.type() === types.Message.Text && !msg.self() && msg.text() === 'ding') {
     msg.say('dong').catch(error => log.error('StarterBot', 'onMessage: %s', error))
   }
 })
@@ -38,7 +36,7 @@ bot.start()
   .catch(error => log.error('StarterBot', error))
 ```
 
-The full starter also logs scan status and provides a QR-code image link.
+The full starter also reports scan and login status. Keep the login QR code private.
 
 [Run the bot](#run-the-bot) · [Understand the code](#understand-the-code) · [Join the community](#community)
 
@@ -61,7 +59,8 @@ npm start
 
 Scan the QR code in the terminal with WeChat and confirm login on your phone.
 Send `ding` from another account, in a direct chat or a group containing the
-bot; it replies `dong`. Puppet Neo keeps login in memory, so a restart requires
+bot. It replies `dong` in the same chat and ignores its own messages.
+Puppet Neo keeps login in memory, so a restart requires
 another scan. Stop the bot with `Ctrl+C`.
 
 Node.js runs the `.ts` starter directly; you do not need a build step.
@@ -74,13 +73,31 @@ Other dependencies and container tools may have their own platform requirements.
    Wechaty to the WeChat provider used by this starter.
 2. **Listen for events.** `addEventListener` receives messages in
    `event.detail`.
-3. **Reply.** An exact `ding` match calls `say('dong')`; failures are logged.
+3. **Reply.** For a text message from someone else that exactly matches
+   `ding`, call `msg.say('dong')`. Wechaty chooses the room or private chat.
+   If a reply fails, the bot logs the error and keeps listening.
 
 Wechaty's puppet interface supports different messaging providers. Their
 availability and capabilities vary; this example specifically uses Neo for
 WeChat. Explore the [provider documentation](https://wechaty.js.org/docs/puppet-providers/);
 some examples there use older APIs, so use this repository's examples for
 Wechaty 2 syntax.
+
+### Try the same bot with RxJS
+
+Stop the native bot first, then run the [RxJS example](./src/rxjs/ding-dong-bot.ts).
+
+```sh
+npm run start:rxjs
+```
+
+Scan the new QR code and send `ding` from the second account. You should see
+one `dong` in that chat. A second observer counts message events without
+sending replies. Both observers share a single SDK listener. This example
+uses RxJS directly and runs independently of the pending CQRS upgrade.
+
+Both examples listen during startup. Neo can emit earlier messages during
+initial sync, so use a test account and chats where automated replies are welcome.
 
 ### Google Cloud Shell
 

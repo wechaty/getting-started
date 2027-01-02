@@ -15,6 +15,7 @@
     "lint:ts": "tsc --isolatedModules --noEmit",
     "lint": "npm run lint:biome && npm run lint:ts && npm run lint:md",
     "start": "node src/ding-dong-bot.ts",
+    "start:rxjs": "node src/rxjs/ding-dong-bot.ts",
     "test": "npm run lint && npm run test:smoke",
     "test:smoke": "node --test --test-timeout=180000 \"tests/*.test.ts\"",
     "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" NODE_BINARY=\"${NODE_BINARY:-$(command -v node)}\" deno test --no-check --allow-read=.,/tmp,/etc/alpine-release --allow-write=/tmp --allow-env --allow-net --allow-run --allow-sys=hostname,cpus,networkInterfaces --allow-ffi=node_modules/leveldown/prebuilds,node_modules/@lmdb,node_modules/wechaty-puppet-neo/native tests"
@@ -33,6 +34,7 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "qrcode-terminal": "^0.12.0",
+    "rxjs": "^7.8.2",
     "wechaty": ">=2.0.0-alpha.21",
     "wechaty-plugin-contrib": "^1.12.2",
     "wechaty-puppet-neo": "^0.1.3"

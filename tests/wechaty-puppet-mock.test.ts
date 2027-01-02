@@ -77,14 +77,22 @@ test('wechaty-puppet-mock ding-dong', { timeout: 120_000 }, async (t) => {
   assert.equal(reply, 'dong')
 })
 
-test('starter bot handles events and uses a puppet', async () => {
-  const run = promisify(execFile)
-  await run(process.env['NODE_BINARY'] || process.execPath, [
-    '--experimental-test-module-mocks',
-    'tests/fixtures/starter-bot-harness.ts',
-    'src/ding-dong-bot.ts',
-  ], { timeout: 30_000 })
-})
+for (const [example, entry, scenario] of [
+  ['native', 'src/ding-dong-bot.ts', 'messages'],
+  ['native', 'src/ding-dong-bot.ts', 'routing'],
+  ['RxJS', 'src/rxjs/ding-dong-bot.ts', 'messages'],
+  ['RxJS', 'src/rxjs/ding-dong-bot.ts', 'routing'],
+  ['RxJS', 'src/rxjs/ding-dong-bot.ts', 'fail-start'],
+] as const) {
+  test(`${example} starter handles ${scenario}`, async () => {
+    await promisify(execFile)(process.env['NODE_BINARY'] || process.execPath, [
+      '--experimental-test-module-mocks',
+      scenario === 'routing' ? 'tests/fixtures/starter-routing.ts' : 'tests/fixtures/starter-bot-harness.ts',
+      entry,
+      scenario,
+    ], { timeout: 30_000 })
+  })
+}
 
 test('all source files are named ding-dong-bot.ts', async () => {
   const entries = await readdir('src', { recursive: true, withFileTypes: true })

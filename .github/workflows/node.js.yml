@@ -37,6 +37,7 @@ jobs:
         # package-lock.json is gitignored. setup-node caching requires a lockfile.
         package-manager-cache: false
     - run: npm install
+    - run: npm run build
     - run: npm test
       env:
         CI: true
