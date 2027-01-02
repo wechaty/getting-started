@@ -7,99 +7,59 @@
 
 [![Wechaty](https://wechaty.js.org/img/wechaty-logo.svg)](https://wechaty.js.org)
 
-**A small bot, a real conversation.** Start with a WeChat bot that answers
-`ding` with `dong`, then make it your own. This TypeScript starter follows
-Wechaty 2.
-
-Here's a simplified overview of the [starter bot](./src/ding-dong-bot.ts):
-
-```ts
-import { log, ScanStatus, types, Wechaty } from 'wechaty'
-import { PuppetNeo } from 'wechaty-puppet-neo'
-import qrcodeTerminal from 'qrcode-terminal'
-
-const bot = new Wechaty({ name: 'ding-dong-bot', puppet: new PuppetNeo() })
-
-bot.addEventListener('scan', ({ detail: { qrcode, status } }) => {
-  if (status === ScanStatus.Waiting || status === ScanStatus.Timeout) {
-    qrcodeTerminal.generate(qrcode, { small: true })
-  }
-})
-bot.addEventListener('message', ({ detail: msg }) => {
-  if (msg.type() === types.Message.Text && !msg.self() && msg.text() === 'ding') {
-    msg.say('dong').catch(error => log.error('StarterBot', 'onMessage: %s', error))
-  }
-})
-
-bot.start()
-  .then(() => log.info('StarterBot', 'Starter Bot Started.'))
-  .catch(error => log.error('StarterBot', error))
-```
-
-The full starter also reports scan and login status. Keep the login QR code private.
-
-[Run the bot](#run-the-bot) · [Understand the code](#understand-the-code) · [Join the community](#community)
+Send `ding` from another account and the bot replies `dong` in the same
+private chat or room. Try the [native starter](./src/ding-dong-bot.ts) first,
+then compare it with the [RxJS starter](./src/rxjs/ding-dong-bot.ts).
 
 ## Run the bot
 
-You need Node.js 26+, npm 10+, a WeChat account for the bot, and a second
-account to send messages. Clone the repository and start the recommended bot:
+Use Node.js 26+, npm 10+ and a test account. Puppet Neo can deliver older
+messages during initial sync, so choose chats where replies are welcome.
 
 ```sh
 git clone https://github.com/wechaty/getting-started.git
 cd getting-started
-```
-
-Install dependencies and start the bot:
-
-```sh
 npm install
 npm start
 ```
 
-Scan the QR code in the terminal with WeChat and confirm login on your phone.
-Send `ding` from another account, in a direct chat or a group containing the
-bot. It replies `dong` in the same chat and ignores its own messages.
-Puppet Neo keeps login in memory, so a restart requires
-another scan. Stop the bot with `Ctrl+C`.
+Scan the terminal QR code with WeChat and confirm login on your phone.
+Keep the QR code private. Send `ding` from a second account.
+Stop the bot with `Ctrl+C`. Neo keeps login in memory, so each start
+requires a fresh scan.
 
-Node.js runs the `.ts` starter directly; you do not need a build step.
-Puppet Neo 0.1.3 uses WebAssembly rather than an x64-only native addon.
-Other dependencies and container tools may have their own platform requirements.
+## How it works
 
-## Understand the code
+Node.js runs the TypeScript source directly. The native starter registers
+its listeners before `bot.start()`. Its message handler ignores other
+message types and the bot's own messages.
 
-1. **Create a bot.** `new Wechaty({ puppet: new PuppetNeo() })` connects
-   Wechaty to the WeChat provider used by this starter.
-2. **Listen for events.** `addEventListener` receives messages in
-   `event.detail`.
-3. **Reply.** For a text message from someone else that exactly matches
-   `ding`, call `msg.say('dong')`. Wechaty chooses the room or private chat.
-   If a reply fails, the bot logs the error and keeps listening.
+```ts
+async function onMessage (msg: Message): Promise<void> {
+  if (msg.type() !== types.Message.Text || msg.self()) return
+  if (msg.text() === 'ding') {
+    await msg.say('dong')
+  }
+}
+```
 
-Wechaty's puppet interface supports different messaging providers. Their
-availability and capabilities vary; this example specifically uses Neo for
-WeChat. Explore the [provider documentation](https://wechaty.js.org/docs/puppet-providers/);
-some examples there use older APIs, so use this repository's examples for
-Wechaty 2 syntax.
+`msg.say()` keeps a room reply in the room. To change the response, edit
+[onMessage](./src/ding-dong-bot.ts) and restart the bot.
 
-### Try the same bot with RxJS
+## Try RxJS
 
-Stop the native bot first, then run the [RxJS example](./src/rxjs/ding-dong-bot.ts).
+Stop the native bot, then run the second example.
 
 ```sh
 npm run start:rxjs
 ```
 
-Scan the new QR code and send `ding` from the second account. You should see
-one `dong` in that chat. A second observer counts message events without
-sending replies. Both observers share a single SDK listener. This example
-uses RxJS directly and runs independently of the pending CQRS upgrade.
+Scan the new QR code and send `ding` again. You should see one `dong`
+in the chat and an event count in the terminal. The [RxJS starter](./src/rxjs/ding-dong-bot.ts)
+shares one listener between the reply handler and a counter. Only the
+reply handler sends messages.
 
-Both examples listen during startup. Neo can emit earlier messages during
-initial sync, so use a test account and chats where automated replies are welcome.
-
-### Google Cloud Shell
+## Google Cloud Shell
 
 For a browser-based environment, follow the
 [Google Cloud Shell tutorial](./docs/tutorials/google-cloud-shell-tutorial.md)

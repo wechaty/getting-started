@@ -1,12 +1,12 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**/*.ts", "!!**/dist", "!!**/fixtures/**"]
+		"includes": ["**/*.ts"]
 	},
 	"formatter": {
 		"enabled": false

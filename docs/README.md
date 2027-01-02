@@ -9,9 +9,9 @@ The `src/` directory provides starter bots for learning Wechaty 2 with Node.js 2
 | `npm start` | [Native](../src/ding-dong-bot.ts) | Receive a typed event and reply in the same chat. |
 | `npm run start:rxjs` | [RxJS](../src/rxjs/ding-dong-bot.ts) | Share events between one writer and a passive counter. |
 
-In the RxJS example, `fromEvent` wraps the SDK listener and `share` lets both
-observers use it. Only the reply subscription calls `say`. Keep `catchError`
-inside the per-message pipeline so a failed send leaves the stream active.
+In the RxJS example, `fromEvent` wraps the SDK listener and `share` lets
+both observers use it. The reply handler catches each failed send so later
+messages still reach it. The counter observes every message event.
 Stopping the bot releases both subscriptions.
 
 ## CQRS (Pending Upgrade)
